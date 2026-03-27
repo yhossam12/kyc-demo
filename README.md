@@ -34,15 +34,7 @@ User registers their business and uploads identity documents.
 ### 4. KYC Document Management
 Post-registration document re-upload and status tracking.
 - `client/src/pages/DocumentUpload.tsx` — Document management UI
-- KYC gate in `server/orders.ts` — blocks checkout until `id_card_front`, `id_card_back`, `trade_license` all approved
-
-### 5. Checkout
-User places an order with Stripe, COD, or Direct Debit.
-- `client/src/pages/Cart.tsx` — Shopping cart
-- `client/src/pages/Checkout.tsx` — Payment selection and order placement
-- `client/src/pages/OrderConfirmation.tsx` — Confirmation page
-- `server/orders.ts` — Order creation, payment processing
-- `server/stripe.ts` — Stripe integration
+- KYC gate blocks checkout until `id_card_front`, `id_card_back`, `trade_license` all approved
 
 ## Key Database Tables (in `shared/schema.ts`)
 
@@ -53,9 +45,7 @@ User places an order with Stripe, COD, or Direct Debit.
 | `products`, `productVariants` | Device catalog |
 | `productRequests`, `productRequestItems` | Device rental requests |
 | `quotations` | Admin-generated quotes |
-| `orders` | Placed orders |
 | `companyInformation` | Business details from registration |
-| `billingAddresses` | Billing info from checkout |
 
 ## KYC Automation Integration Point
 
@@ -73,12 +63,11 @@ See `kyc-automation-dev-guide.pdf` (shared separately) for full specification.
 
 ## What's NOT Here
 
-This repo does NOT contain: admin dashboard, billing pipeline, invoice generation, subscription management, employee portal, support tickets, partnerships, or any post-checkout operations.
+This repo does NOT contain: checkout, payments, admin dashboard, billing pipeline, invoice generation, subscription management, employee portal, support tickets, partnerships, or any post-checkout operations.
 
 ## Tech Stack
 
 - **Frontend:** React + TypeScript, Wouter (routing), TanStack Query, Tailwind CSS
 - **Backend:** Express.js + TypeScript
 - **Database:** PostgreSQL (Neon serverless), Drizzle ORM
-- **Payments:** Stripe
 - **Auth:** JWT (HS256)
