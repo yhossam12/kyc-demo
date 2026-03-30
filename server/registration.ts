@@ -1,3 +1,4 @@
+import { triggerKycAssessment } from "./kycAssessmentEngine";
 import { Request, Response } from "express";
 import { storage } from "./storage";
 import { z } from "zod";
@@ -426,6 +427,10 @@ export const completeRegistration = async (req: Request, res: Response) => {
     //   // Don't fail the registration if email fails
     // }
 
+// Fire-and-forget KYC assessment — non-blocking
+    triggerKycAssessment(parseInt(userId)).catch((err) => {
+      console.error("KYC assessment trigger failed:", err);
+    });
     res.json({
       success: true,
       userId: user.id,

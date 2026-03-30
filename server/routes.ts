@@ -1,3 +1,5 @@
+import { triggerKycAssessment } from "./kycAssessmentEngine";
+import kycRoutes from "./kycRoutes";
 import express, { Request, Response, NextFunction } from "express";
 import {
   createOrder,
@@ -4257,6 +4259,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Don't fail the upload if email fails
         }
 
+// Fire-and-forget KYC assessment on new document upload
+        triggerKycAssessment(parseInt(userId)).catch((err) => {
+          console.error("KYC trigger failed:", err);
+        });
+
         res.status(201).json({
           ...document,
           message: "Document uploaded successfully",
@@ -8140,6 +8147,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   // Register the API router
+  app.use("/api/kyc", kycRoutes);
   app.use("/api", apiRouter);
   // Register wallet routes
   app.use("/api", walletRoutes);

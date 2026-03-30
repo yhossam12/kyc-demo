@@ -1132,3 +1132,31 @@ export const insertUrlRedirectSchema = createInsertSchema(urlRedirects).pick({
 
 export type UrlRedirect = typeof urlRedirects.$inferSelect;
 export type InsertUrlRedirect = z.infer<typeof insertUrlRedirectSchema>;
+// KYC Assessments table — KYC module's own storage
+export const kycAssessments = pgTable("kyc_assessments", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  overallScore: integer("overall_score"),
+  recommendation: text("recommendation"),
+  status: text("status").default("processing").notNull(),
+  documentValidityScore: integer("document_validity_score"),
+  businessHealthScore: integer("business_health_score"),
+  socialPresenceScore: integer("social_presence_score"),
+  documentExpiryResults: json("document_expiry_results"),
+  bankStatementAnalysis: json("bank_statement_analysis"),
+  socialMediaFindings: json("social_media_findings"),
+  businessName: text("business_name"),
+  ownerName: text("owner_name"),
+  riskFlags: json("risk_flags"),
+  adminOverride: boolean("admin_override").default(false),
+  adminOverrideBy: integer("admin_override_by"),
+  adminOverrideReason: text("admin_override_reason"),
+  adminOverrideAt: timestamp("admin_override_at"),
+  assessmentStartedAt: timestamp("assessment_started_at"),
+  assessmentCompletedAt: timestamp("assessment_completed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertKycAssessmentSchema = createInsertSchema(kycAssessments);
+export type KycAssessment = typeof kycAssessments.$inferSelect;
+export type InsertKycAssessment = typeof kycAssessments.$inferInsert;
