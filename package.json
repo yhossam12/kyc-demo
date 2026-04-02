@@ -1,0 +1,35 @@
+{
+  "name": "revent-kyc-demo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "setup-paths": "ln -sf ../shared node_modules/@shared 2>/dev/null || true",
+    "start": "npm run setup-paths && tsx server/demoServer.ts",
+    "dev": "npm run setup-paths && tsx server/demoServer.ts",
+    "db:push": "npm run setup-paths && drizzle-kit push"
+  },
+  "dependencies": {
+    "@replit/object-storage": "^1.1.2",
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "drizzle-orm": "^0.38.3",
+    "drizzle-zod": "^0.7.0",
+    "express": "^4.21.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1",
+    "openai": "^4.77.0",
+    "postgres": "^3.4.5",
+    "zod": "^3.24.1",
+    "zod-validation-error": "^3.4.0"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^5.0.2",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.7",
+    "@types/multer": "^1.4.12",
+    "drizzle-kit": "^0.30.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}

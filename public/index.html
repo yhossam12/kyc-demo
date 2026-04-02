@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revent KYC Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f5f5;color:#1a1a1a}
+.container{max-width:800px;margin:0 auto;padding:20px}
+h1{text-align:center;color:#10B981;margin:20px 0 10px;font-size:24px}
+.subtitle{text-align:center;color:#6b7280;margin-bottom:24px;font-size:14px}
+nav{display:flex;gap:4px;background:#fff;border-radius:12px;padding:4px;margin-bottom:24px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+nav button{flex:1;padding:10px;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;background:transparent;color:#6b7280;transition:.2s}
+nav button.active{background:#10B981;color:#fff}
+nav button:hover:not(.active){background:#f3f4f6}
+.tab{display:none}
+.tab.active{display:block}
+.card{background:#fff;border-radius:12px;padding:24px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card h2{font-size:18px;margin-bottom:16px;color:#1a1a1a}
+.card h3{font-size:15px;margin:16px 0 8px;color:#374151}
+label{display:block;font-size:13px;font-weight:500;color:#374151;margin-bottom:4px}
+input[type=text],input[type=email],input[type=password],input[type=tel],select,textarea{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;margin-bottom:12px}
+input[type=file]{margin-bottom:12px}
+button.btn{padding:10px 20px;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;transition:.2s}
+.btn-primary{background:#10B981;color:#fff}
+.btn-primary:hover{background:#059669}
+.btn-primary:disabled{background:#9ca3af;cursor:not-allowed}
+.btn-danger{background:#ef4444;color:#fff}
+.btn-danger:hover{background:#dc2626}
+.btn-secondary{background:#6b7280;color:#fff}
+.btn-secondary:hover{background:#4b5563}
+.btn-sm{padding:6px 12px;font-size:12px}
+.row{display:flex;gap:12px;margin-bottom:12px}
+.row>*{flex:1}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.badge-green{background:#d1fae5;color:#065f46}
+.badge-yellow{background:#fef3c7;color:#92400e}
+.badge-red{background:#fee2e2;color:#991b1b}
+.badge-gray{background:#f3f4f6;color:#4b5563}
+.badge-blue{background:#dbeafe;color:#1e40af}
+.alert{padding:12px 16px;border-radius:8px;margin-bottom:16px;font-size:14px}
+.alert-success{background:#d1fae5;color:#065f46;border:1px solid #a7f3d0}
+.alert-error{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+.alert-info{background:#dbeafe;color:#1e40af;border:1px solid #bfdbfe}
+.alert-warning{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.score-bar{height:8px;background:#e5e7eb;border-radius:4px;margin:4px 0 8px;overflow:hidden}
+.score-fill{height:100%;border-radius:4px;transition:width .5s}
+.score-green{background:#10B981}
+.score-yellow{background:#f59e0b}
+.score-red{background:#ef4444}
+.steps{display:flex;gap:8px;margin-bottom:20px}
+.step{flex:1;text-align:center;padding:8px;border-radius:8px;font-size:13px;font-weight:500}
+.step.done{background:#d1fae5;color:#065f46}
+.step.current{background:#dbeafe;color:#1e40af;border:2px solid #3b82f6}
+.step.pending{background:#f3f4f6;color:#9ca3af}
+.doc-row{display:flex;align-items:center;gap:8px;padding:8px;border-radius:6px;margin:4px 0;font-size:14px;background:#f9fafb}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid #d1d5db;border-top:2px solid #10B981;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hidden{display:none}
+.mt-8{margin-top:8px}
+.mt-16{margin-top:16px}
+.mb-8{margin-bottom:8px}
+.text-center{text-align:center}
+.text-muted{color:#6b7280;font-size:13px}
+.flex-between{display:flex;justify-content:space-between;align-items:center}
+.gap-8{gap:8px;display:flex}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px;background:#f3f4f6;border-bottom:2px solid #e5e7eb;font-weight:600}
+td{padding:8px;border-bottom:1px solid #e5e7eb}
+tr:hover{background:#f9fafb}
+.detail-panel{background:#f9fafb;border-radius:8px;padding:16px;margin-top:12px}
+.flag-item{padding:4px 0;font-size:13px;color:#92400e}
+.override-form{display:flex;gap:8px;margin-top:12px;align-items:flex-end}
+.override-form textarea{margin-bottom:0;min-height:60px}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Revent Business — KYC Demo</h1>
+  <p class="subtitle">Document Processing & Risk Scoring</p>
+
+  <nav>
+    <button class="active" onclick="showTab('register')">Register</button>
+    <button onclick="showTab('status')">KYC Status</button>
+    <button onclick="showTab('admin')">Admin</button>
+  </nav>
+
+  <!-- ================================================================ -->
+  <!-- REGISTRATION TAB -->
+  <!-- ================================================================ -->
+  <div id="tab-register" class="tab active">
+    <div class="card">
+      <div class="steps">
+        <div id="step-ind-1" class="step current">1. Info</div>
+        <div id="step-ind-2" class="step pending">2. ID Card</div>
+        <div id="step-ind-3" class="step pending">3. Business Docs</div>
+        <div id="step-ind-4" class="step pending">4. Complete</div>
+      </div>
+
+      <div id="reg-msg"></div>
+
+      <!-- Step 1 -->
+      <div id="reg-step1">
+        <h2>Business Registration</h2>
+        <div class="row">
+          <div><label>Full Name</label><input type="text" id="r-name" placeholder="John Doe"></div>
+          <div><label>Business Name</label><input type="text" id="r-business" placeholder="Acme Trading LLC"></div>
+        </div>
+        <label>Email</label><input type="email" id="r-email" placeholder="john@acme.ae">
+        <div class="row">
+          <div><label>Phone</label><input type="tel" id="r-phone" placeholder="+971501234567"></div>
+          <div><label>Password</label><input type="password" id="r-password" placeholder="Min 6 characters"></div>
+        </div>
+        <button class="btn btn-primary" onclick="regStep1()">Continue →</button>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="reg-step2" class="hidden">
+        <h2>Upload ID Card</h2>
+        <div>
+          <label>ID Card — Front</label>
+          <input type="file" id="r-id-front" accept="image/*,.pdf">
+          <div id="r-id-front-status" class="text-muted"></div>
+        </div>
+        <div class="mt-8">
+          <label>ID Card — Back</label>
+          <input type="file" id="r-id-back" accept="image/*,.pdf">
+          <div id="r-id-back-status" class="text-muted"></div>
+        </div>
+        <div class="mt-16">
+          <button class="btn btn-primary" onclick="regStep2()" id="btn-step2">Upload & Continue →</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div id="reg-step3" class="hidden">
+        <h2>Upload Business Documents</h2>
+        <div>
+          <label>Trade License (required)</label>
+          <input type="file" id="r-trade" accept="image/*,.pdf">
+          <div id="r-trade-status" class="text-muted"></div>
+        </div>
+        <div class="mt-8">
+          <label>Bank Statement — Last 6 months (required)</label>
+          <input type="file" id="r-bank" accept="image/*,.pdf">
+          <div id="r-bank-status" class="text-muted"></div>
+        </div>
+        <div class="mt-8">
+          <label>VAT Certificate (optional)</label>
+          <input type="file" id="r-vat" accept="image/*,.pdf">
+          <div id="r-vat-status" class="text-muted"></div>
+        </div>
+        <div class="mt-16">
+          <button class="btn btn-primary" onclick="regStep3()" id="btn-step3">Upload & Complete Registration →</button>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div id="reg-step4" class="hidden">
+        <div class="text-center">
+          <div style="font-size:48px;margin-bottom:12px">🎉</div>
+          <h2>Registration Complete!</h2>
+          <p class="text-muted mt-8">Your documents are being processed. Click below to check status.</p>
+          <button class="btn btn-primary mt-16" onclick="showTab('status')">Check KYC Status →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- KYC STATUS TAB -->
+  <!-- ================================================================ -->
+  <div id="tab-status" class="tab">
+    <div class="card">
+      <div id="status-login" class="">
+        <h2>Check Your KYC Status</h2>
+        <p class="text-muted mb-8">Login to view your verification status.</p>
+        <label>Email</label><input type="email" id="s-email" placeholder="john@acme.ae">
+        <label>Password</label><input type="password" id="s-password">
+        <div id="status-login-msg"></div>
+        <button class="btn btn-primary" onclick="statusLogin()">Login & Check Status</button>
+      </div>
+
+      <div id="status-view" class="hidden">
+        <div id="status-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- ADMIN TAB -->
+  <!-- ================================================================ -->
+  <div id="tab-admin" class="tab">
+    <!-- Admin Login -->
+    <div id="admin-login" class="card">
+      <h2>Admin Login</h2>
+      <p class="text-muted mb-8">First time? Click "Setup Admin" to create an admin account.</p>
+      <label>Username / Email</label><input type="text" id="a-user" placeholder="admin@revent.store">
+      <label>Password</label><input type="password" id="a-pass" placeholder="admin123">
+      <div id="admin-login-msg"></div>
+      <div class="gap-8 mt-8">
+        <button class="btn btn-primary" onclick="adminLogin()">Login</button>
+        <button class="btn btn-secondary" onclick="setupAdmin()">Setup Admin Account</button>
+      </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="hidden">
+      <div class="flex-between mb-8">
+        <h2>KYC Dashboard</h2>
+        <div class="gap-8">
+          <button class="btn btn-secondary btn-sm" onclick="loadAdminData()">Refresh</button>
+          <button class="btn btn-secondary btn-sm" onclick="adminLogout()">Logout</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div id="admin-stats" class="card"></div>
+
+      <!-- Assessments Table -->
+      <div class="card">
+        <h3>All Assessments</h3>
+        <div id="assessments-table"></div>
+      </div>
+
+      <!-- Users & Documents -->
+      <div class="card">
+        <h3>Users & Documents</h3>
+        <div id="users-docs"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+// STATE
+// =====================================================================
+let regUserId = null;
+let userToken = null;
+let adminToken = null;
+let statusPollTimer = null;
+
+// =====================================================================
+// HELPERS
+// =====================================================================
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelectorAll('nav button')[['register','status','admin'].indexOf(name)].classList.add('active');
+
+  if (name === 'status' && userToken) loadStatus();
+  if (name === 'admin' && adminToken) loadAdminData();
+}
+
+function showMsg(id, msg, type) {
+  const el = document.getElementById(id);
+  el.innerHTML = '<div class="alert alert-' + type + '">' + msg + '</div>';
+}
+
+async function api(url, opts = {}) {
+  const token = opts.admin ? adminToken : (opts.token || userToken);
+  const headers = {};
+  if (!(opts.body instanceof FormData)) headers['Content-Type'] = 'application/json';
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const res = await fetch(url, { method: opts.method || 'GET', headers, body: opts.body instanceof FormData ? opts.body : (opts.body ? JSON.stringify(opts.body) : undefined) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || data.error || 'Request failed');
+  return data;
+}
+
+function scoreColor(s) { return s >= 80 ? 'green' : s >= 60 ? 'yellow' : 'red'; }
+
+function setStep(n) {
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById('step-ind-' + i);
+    el.className = 'step ' + (i < n ? 'done' : i === n ? 'current' : 'pending');
+  }
+}
+
+// =====================================================================
+// REGISTRATION
+// =====================================================================
+async function regStep1() {
+  try {
+    const data = await api('/api/auth/register-step1', {
+      method: 'POST',
+      body: {
+        name: document.getElementById('r-name').value,
+        businessName: document.getElementById('r-business').value,
+        email: document.getElementById('r-email').value,
+        phoneNumber: document.getElementById('r-phone').value,
+        password: document.getElementById('r-password').value,
+      }
+    });
+    regUserId = data.userId;
+    // Also login to get token for status page later
+    try {
+      const loginData = await api('/api/auth/login', {
+        method: 'POST',
+        body: { username: document.getElementById('r-email').value, password: document.getElementById('r-password').value }
+      });
+      userToken = loginData.token;
+    } catch(e) {}
+
+    document.getElementById('reg-step1').classList.add('hidden');
+    document.getElementById('reg-step2').classList.remove('hidden');
+    setStep(2);
+    showMsg('reg-msg', 'Account created! User ID: ' + regUserId, 'success');
+  } catch (e) {
+    showMsg('reg-msg', e.message, 'error');
+  }
+}
+
+async function uploadDoc(fileInputId, docType, statusId) {
+  const file = document.getElementById(fileInputId).files[0];
+  if (!file) return false;
+  document.getElementById(statusId).innerHTML = '<span class="spinner"></span> Uploading...';
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('userId', String(regUserId));
+  fd.append('documentType', docType);
+  try {
+    const step = ['idCardFront','idCardBack'].includes(docType) ? 'step2' : 'step3';
+    await api('/api/auth/register-' + step, { method: 'POST', body: fd });
+    document.getElementById(statusId).innerHTML = '✅ Uploaded';
+    return true;
+  } catch(e) {
+    document.getElementById(statusId).innerHTML = '❌ ' + e.message;
+    return false;
+  }
+}
+
+async function regStep2() {
+  document.getElementById('btn-step2').disabled = true;
+  const f = await uploadDoc('r-id-front', 'idCardFront', 'r-id-front-status');
+  const b = await uploadDoc('r-id-back', 'idCardBack', 'r-id-back-status');
+  document.getElementById('btn-step2').disabled = false;
+  if (!f && !b) return showMsg('reg-msg', 'Please select at least one ID file', 'error');
+  document.getElementById('reg-step2').classList.add('hidden');
+  document.getElementById('reg-step3').classList.remove('hidden');
+  setStep(3);
+  showMsg('reg-msg', 'ID uploaded! Now upload business documents.', 'success');
+}
+
+async function regStep3() {
+  document.getElementById('btn-step3').disabled = true;
+  const results = [];
+  const trade = document.getElementById('r-trade').files[0];
+  const bank = document.getElementById('r-bank').files[0];
+  const vat = document.getElementById('r-vat').files[0];
+
+  if (trade) results.push(await uploadDoc('r-trade', 'tradeLicense', 'r-trade-status'));
+  if (bank) results.push(await uploadDoc('r-bank', 'bankStatement', 'r-bank-status'));
+  if (vat) results.push(await uploadDoc('r-vat', 'vatCertificate', 'r-vat-status'));
+
+  if (results.length === 0) {
+    document.getElementById('btn-step3').disabled = false;
+    return showMsg('reg-msg', 'Please select at least a trade license', 'error');
+  }
+
+  // Complete registration (triggers KYC)
+  try {
+    await api('/api/auth/complete-registration', { method: 'POST', body: { userId: String(regUserId) } });
+    document.getElementById('reg-step3').classList.add('hidden');
+    document.getElementById('reg-step4').classList.remove('hidden');
+    setStep(4);
+    document.getElementById('reg-msg').innerHTML = '';
+  } catch(e) {
+    showMsg('reg-msg', e.message, 'error');
+  }
+  document.getElementById('btn-step3').disabled = false;
+}
+
+// =====================================================================
+// KYC STATUS
+// =====================================================================
+async function statusLogin() {
+  try {
+    const data = await api('/api/auth/login', {
+      method: 'POST',
+      body: { username: document.getElementById('s-email').value, password: document.getElementById('s-password').value }
+    });
+    userToken = data.token;
+    document.getElementById('status-login').classList.add('hidden');
+    document.getElementById('status-view').classList.remove('hidden');
+    loadStatus();
+  } catch(e) {
+    showMsg('status-login-msg', e.message, 'error');
+  }
+}
+
+async function loadStatus() {
+  if (statusPollTimer) clearInterval(statusPollTimer);
+  try {
+    const profile = await api('/api/user/profile', { token: userToken });
+    const status = await api('/api/kyc/status/' + profile.id, { token: userToken });
+    renderStatus(status, profile);
+
+    if (status.status === 'processing' || status.status === 'not_started') {
+      statusPollTimer = setInterval(async () => {
+        try {
+          const s = await api('/api/kyc/status/' + profile.id, { token: userToken });
+          renderStatus(s, profile);
+          if (s.status !== 'processing' && s.status !== 'not_started') clearInterval(statusPollTimer);
+        } catch(e) {}
+      }, 5000);
+    }
+  } catch(e) {
+    document.getElementById('status-content').innerHTML = '<div class="alert alert-error">' + e.message + '</div>';
+  }
+}
+
+function renderStatus(status, profile) {
+  const el = document.getElementById('status-content');
+
+  if (status.status === 'processing' || status.status === 'not_started') {
+    el.innerHTML = `
+      <div class="text-center">
+        <div style="font-size:48px">🔍</div>
+        <h2>Verifying Your Documents</h2>
+        <p class="text-muted mt-8">This usually takes 1–3 minutes. Polling every 5 seconds...</p>
+        <div class="mt-16"><span class="spinner"></span></div>
+        ${status.documentResults ? '<div class="mt-16">' + Object.entries(status.documentResults).map(([k,v]) =>
+          '<div class="doc-row">' + (v==='valid'?'✅':v==='expired'?'❌':'⏳') + ' ' + k.replace(/_/g,' ') + ' — ' + v + '</div>'
+        ).join('') + '</div>' : ''}
+      </div>`;
+    return;
+  }
+
+  if (status.recommendation === 'auto_approve') {
+    el.innerHTML = `
+      <div class="text-center">
+        <div style="font-size:64px">✅</div>
+        <h2 style="color:#10B981">You're Verified!</h2>
+        <p class="text-muted mt-8">All documents approved automatically. Your account is fully active.</p>
+        <div class="badge badge-green mt-16">Score: ${status.score || 'N/A'}</div>
+      </div>`;
+    return;
+  }
+
+  if (status.recommendation === 'manual_review') {
+    el.innerHTML = `
+      <div class="text-center">
+        <div style="font-size:64px">⏳</div>
+        <h2 style="color:#f59e0b">Under Review</h2>
+        <p class="text-muted mt-8">Your documents are being reviewed by our team. You'll hear from us within 24 hours.</p>
+      </div>`;
+    return;
+  }
+
+  if (status.recommendation === 'auto_decline') {
+    el.innerHTML = `
+      <div class="text-center">
+        <div style="font-size:64px">❌</div>
+        <h2 style="color:#ef4444">Verification Unsuccessful</h2>
+        <p class="text-muted mt-8">Please review and re-upload corrected documents.</p>
+        ${status.documentResults ? '<div class="mt-16" style="text-align:left">' + Object.entries(status.documentResults).map(([k,v]) =>
+          '<div class="doc-row">' + (v==='valid'?'✅':v==='expired'?'❌':'⚠️') + ' ' + k.replace(/_/g,' ') + ' — ' + v + '</div>'
+        ).join('') + '</div>' : ''}
+      </div>`;
+    return;
+  }
+
+  el.innerHTML = '<div class="alert alert-info">Status: ' + (status.status || status.message || 'Unknown') + '</div>';
+}
+
+// =====================================================================
+// ADMIN
+// =====================================================================
+async function setupAdmin() {
+  try {
+    const data = await api('/api/setup-admin', { method: 'POST' });
+    showMsg('admin-login-msg', 'Admin ready! Username: ' + data.username + (data.password ? ' / Password: ' + data.password : ''), 'success');
+  } catch(e) {
+    showMsg('admin-login-msg', e.message, 'error');
+  }
+}
+
+async function adminLogin() {
+  try {
+    const data = await api('/api/auth/login', {
+      method: 'POST',
+      body: { username: document.getElementById('a-user').value, password: document.getElementById('a-pass').value }
+    });
+    if (!data.user.isAdmin) throw new Error('This account is not an admin');
+    adminToken = data.token;
+    document.getElementById('admin-login').classList.add('hidden');
+    document.getElementById('admin-dashboard').classList.remove('hidden');
+    loadAdminData();
+  } catch(e) {
+    showMsg('admin-login-msg', e.message, 'error');
+  }
+}
+
+function adminLogout() {
+  adminToken = null;
+  document.getElementById('admin-login').classList.remove('hidden');
+  document.getElementById('admin-dashboard').classList.add('hidden');
+}
+
+async function loadAdminData() {
+  await Promise.all([loadAssessments(), loadUsersDocs()]);
+}
+
+async function loadAssessments() {
+  try {
+    const data = await api('/api/kyc/dashboard', { admin: true });
+    const assessments = data.assessments || [];
+
+    // Stats
+    const total = assessments.length;
+    const approved = assessments.filter(a => a.recommendation === 'auto_approve').length;
+    const review = assessments.filter(a => a.recommendation === 'manual_review').length;
+    const declined = assessments.filter(a => a.recommendation === 'auto_decline').length;
+    const processing = assessments.filter(a => a.status === 'processing').length;
+
+    document.getElementById('admin-stats').innerHTML = `
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <div><span style="font-size:24px;font-weight:700">${total}</span><br><span class="text-muted">Total</span></div>
+        <div><span style="font-size:24px;font-weight:700;color:#10B981">${approved}</span><br><span class="text-muted">Approved</span></div>
+        <div><span style="font-size:24px;font-weight:700;color:#f59e0b">${review}</span><br><span class="text-muted">Review</span></div>
+        <div><span style="font-size:24px;font-weight:700;color:#ef4444">${declined}</span><br><span class="text-muted">Declined</span></div>
+        <div><span style="font-size:24px;font-weight:700;color:#3b82f6">${processing}</span><br><span class="text-muted">Processing</span></div>
+      </div>`;
+
+    if (assessments.length === 0) {
+      document.getElementById('assessments-table').innerHTML = '<p class="text-muted">No assessments yet. Register a user to trigger one.</p>';
+      return;
+    }
+
+    let html = '<table><tr><th>ID</th><th>User</th><th>Score</th><th>Result</th><th>Status</th><th>Actions</th></tr>';
+    for (const a of assessments) {
+      const rec = a.recommendation || '—';
+      const badgeClass = rec === 'auto_approve' ? 'badge-green' : rec === 'manual_review' ? 'badge-yellow' : rec === 'auto_decline' ? 'badge-red' : 'badge-gray';
+      html += `<tr>
+        <td>#${a.id}</td>
+        <td>${a.ownerName || 'User ' + a.userId}</td>
+        <td><strong>${a.overallScore ?? '—'}</strong>/100</td>
+        <td><span class="badge ${badgeClass}">${rec.replace('_',' ')}</span></td>
+        <td><span class="badge badge-gray">${a.status}</span></td>
+        <td><button class="btn btn-secondary btn-sm" onclick="viewAssessment(${a.id})">Details</button></td>
+      </tr>`;
+    }
+    html += '</table>';
+    document.getElementById('assessments-table').innerHTML = html;
+  } catch(e) {
+    document.getElementById('assessments-table').innerHTML = '<div class="alert alert-error">' + e.message + '</div>';
+  }
+}
+
+async function viewAssessment(id) {
+  try {
+    const a = await api('/api/kyc/assessment/' + id, { admin: true });
+    const flags = (a.riskFlags || []);
+    const docResults = a.documentExpiryResults || {};
+    const bank = a.bankStatementAnalysis || {};
+    const social = a.socialMediaFindings || {};
+
+    let html = `<div class="detail-panel">
+      <div class="flex-between"><h3>Assessment #${a.id}</h3><span class="badge badge-blue">${a.status}</span></div>
+      <p class="mt-8"><strong>Overall Score: ${a.overallScore}/100</strong> → ${(a.recommendation||'').replace('_',' ').toUpperCase()}</p>
+      ${a.adminOverride ? '<div class="alert alert-warning mt-8">Admin override applied: ' + (a.adminOverrideReason||'') + '</div>' : ''}
+
+      <h3>📄 Documents: ${a.documentValidityScore}/100</h3>
+      ${Object.entries(docResults).map(([k,v]) => '<div class="doc-row">' + (v==='valid'?'✅':v==='expired'?'❌':'⚠️') + ' ' + k.replace(/_/g,' ') + ' — ' + v + '</div>').join('')}
+
+      <h3>🏦 Business Health: ${a.businessHealthScore}/100</h3>
+      <p>Avg Balance: ${bank.currency||'AED'} ${(bank.avgMonthlyBalance||0).toLocaleString()} | Trend: ${bank.trend||'N/A'}</p>
+      ${(bank.redFlags||[]).map(f => '<div class="flag-item">⚠️ ' + f + '</div>').join('')}
+
+      <h3>🌐 Social Presence: ${a.socialPresenceScore}/100</h3>
+      <p>Website: ${social.website||'Not found'} | LinkedIn: ${social.linkedin?'Found':'Not found'} | Google: ${social.googleBusiness?'Found':'Not found'}</p>
+
+      ${flags.length ? '<h3>⚠️ Risk Flags</h3>' + flags.map(f => '<div class="flag-item">• ' + f + '</div>').join('') : ''}
+
+      <div class="override-form">
+        <div style="flex:1"><label>Override Reason</label><textarea id="override-reason-${a.id}" placeholder="Reason for override..."></textarea></div>
+        <div>
+          <button class="btn btn-primary btn-sm" onclick="overrideAssessment(${a.id},'approve')">✅ Approve</button>
+          <button class="btn btn-danger btn-sm mt-8" onclick="overrideAssessment(${a.id},'reject')">❌ Reject</button>
+        </div>
+      </div>
+    </div>`;
+
+    // Insert after the assessments table
+    const existing = document.getElementById('detail-' + id);
+    if (existing) { existing.remove(); return; }
+    const div = document.createElement('div');
+    div.id = 'detail-' + id;
+    div.innerHTML = html;
+    document.getElementById('assessments-table').appendChild(div);
+  } catch(e) {
+    alert('Error: ' + e.message);
+  }
+}
+
+async function overrideAssessment(id, decision) {
+  const reason = document.getElementById('override-reason-' + id)?.value;
+  if (!reason) return alert('Please enter a reason');
+  try {
+    await api('/api/kyc/override/' + id, { admin: true, method: 'POST', body: { decision, reason } });
+    alert('Override applied!');
+    loadAdminData();
+  } catch(e) {
+    alert('Error: ' + e.message);
+  }
+}
+
+async function loadUsersDocs() {
+  try {
+    const data = await api('/api/admin/documents', { admin: true });
+    if (!data.length) {
+      document.getElementById('users-docs').innerHTML = '<p class="text-muted">No documents uploaded yet.</p>';
+      return;
+    }
+
+    let html = '';
+    for (const user of data) {
+      html += `<div style="margin-bottom:16px;padding:12px;background:#f9fafb;border-radius:8px">
+        <strong>${user.name}</strong> <span class="text-muted">(${user.username})</span>
+        <div class="mt-8">`;
+      for (const doc of user.documents) {
+        const statusBadge = doc.status === 'approved' ? 'badge-green' : doc.status === 'rejected' ? 'badge-red' : 'badge-yellow';
+        html += `<div class="doc-row flex-between">
+          <span>${doc.documentType.replace(/_/g,' ')} <span class="badge ${statusBadge}">${doc.status}</span></span>
+          <span class="text-muted">${doc.actionBy||''}</span>
+        </div>`;
+      }
+      html += '</div></div>';
+    }
+    document.getElementById('users-docs').innerHTML = html;
+  } catch(e) {
+    document.getElementById('users-docs').innerHTML = '<div class="alert alert-error">' + e.message + '</div>';
+  }
+}
+
+// Auto-login if we have a token from registration
+if (regUserId && userToken) {
+  document.getElementById('s-email').value = document.getElementById('r-email')?.value || '';
+}
+</script>
+</body>
+</html>
