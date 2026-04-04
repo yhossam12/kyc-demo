@@ -46,10 +46,10 @@ export interface BankStatementData {
 // ---------------------------------------------------------------------------
 // Setup
 // ---------------------------------------------------------------------------
+function getOpenAI() { return new OpenAI({ apiKey: process.env.KYC_VISION_API_KEY || "not-set" }); }
 
-const openai = new OpenAI({
-  apiKey: process.env.KYC_VISION_API_KEY,
-});
+
+
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -170,7 +170,7 @@ export async function processDocument(
     const prompt =
       EXTRACTION_PROMPTS[documentType] ?? EXTRACTION_PROMPTS.id_card_front;
 
-    const response = await openai.chat.completions.create({
+    const response = await getOpenAI().chat.completions.create({
       model: "gpt-4o",
       max_tokens: 1500,
       response_format: { type: "json_object" },
@@ -264,7 +264,7 @@ export async function processBankStatement(
     const base64 = buffer.toString("base64");
     const mimeType = getMimeType(filePath);
 
-    const response = await openai.chat.completions.create({
+    const response = await getOpenAI().chat.completions.create({
       model: "gpt-4o",
       max_tokens: 2000,
       response_format: { type: "json_object" },

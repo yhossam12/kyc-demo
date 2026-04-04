@@ -6,3 +6,16 @@ channel = "stable-24_05"
 
 [deployment]
 run = ["sh", "-c", "npm start"]
+
+[userenv]
+
+[userenv.shared]
+DATABASE_URL = "postgresql://neondb_owner:npg_b3k5rcBCTwuO@ep-solitary-voice-abbuu1e5-pooler.eu-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+JWT_SECRET = "revent-kyc-demo-secret-2026"
+
+[[ports]]
+localPort = 3000
+externalPort = 80
+
+[agent]
+expertMode = true

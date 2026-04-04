@@ -479,7 +479,7 @@ export const productBundles = pgTable("product_bundles", {
   price3MonthsSAR: integer("price_3_months_sar"),
   price6MonthsSAR: integer("price_6_months_sar"),
   price12MonthsSAR: integer("price_12_months_sar"),
-  isFeatured: integer("is_featured", { mode: "boolean" }).default(false),
+  isFeatured: integer("is_featured", { mode: "boolean" }).default(0),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
