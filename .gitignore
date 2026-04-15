@@ -1,9 +1,1 @@
-node_modules
-dist
-.DS_Store
-.env
-.env.*
-!.env.example
-CLAUDE.md
-*.csv
-*.cjs
+uploads/
